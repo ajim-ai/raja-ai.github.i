@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Happy New Year 2027</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:system-ui,sans-serif;color:#fff;background:linear-gradient(#04192b,#0b4f5c 70%,#e0785a) fixed;text-align:center}
+canvas{position:fixed;inset:0;pointer-events:none}
+main{position:relative;max-width:440px;margin:auto;padding:24px 18px}
+button,input,select,textarea{font:inherit;width:100%;border-radius:14px;border:0;padding:12px;margin-top:6px}
+button{background:#ffd166;color:#08222f;font-weight:700;cursor:pointer}
+label{display:block;text-align:left;margin-top:12px}
+.langs{display:flex;gap:8px}
+.langs button{background:#ffffff22;color:#fff}
+.langs button.on{background:#ffd166;color:#08222f}
+.card{background:#ffffff1c;border:1px solid #ffffff44;border-radius:22px;padding:20px;margin-top:18px;overflow-wrap:anywhere;white-space:pre-line}
+.big{font-size:2rem;font-weight:800;line-height:1.4}
+[hidden]{display:none!important}
+.big,#by,.card,#own{animation:up .9s both}
+#by{animation-delay:.4s}.card{animation-delay:.5s}#msg{animation-delay:1.1s}#own{animation-delay:1.7s}
+#inside .big{animation:pop 1s both,beat 2s 1s infinite}
+#open{animation:beat 1.2s infinite}
+.fl{position:fixed;bottom:-50px;font-size:28px;z-index:5;cursor:pointer;animation:fly linear forwards}
+.pop{animation-play-state:paused,running!important;pointer-events:none}
+@keyframes boom{to{scale:2.5;opacity:0}}
+@keyframes up{from{opacity:0;transform:translateY(30px)}}
+@keyframes pop{from{opacity:0;transform:scale(.2)}}
+@keyframes beat{50%{transform:scale(1.07)}}
+@keyframes fly{to{transform:translateY(-115vh) rotate(360deg)}}
+#show{position:fixed;inset:0;z-index:4;background:#0008;display:grid;place-content:center;pointer-events:none}
+#stage{position:relative;width:96vw;max-width:520px;height:160px}
+.pc{position:absolute;inset:0;display:grid;place-items:center;font-size:min(30vw,150px);font-weight:900;color:#ffd166;text-shadow:0 0 18px #ff7b00}
+#stage.shake{animation:shake .15s 10}
+@keyframes shake{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+body{background-size:100% 220%!important;animation:sky 7s ease-in-out infinite alternate}
+@keyframes sky{from{background-position:0 0}to{background-position:0 100%}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="show" hidden><div id="stage"></div></div>
+<main>
+<div class="langs"><button data-l="bn">বাংলা</button><button data-l="hi">हिन्दी</button><button data-l="en">English</button></div>
+
+<section id="make">
+<h1 data-t="head"></h1>
+<label><span data-t="from"></span><input id="f" maxlength="30"></label>
+<label><span data-t="to"></span><input id="n" maxlength="30"></label>
+<label><span data-t="rel"></span><select id="r"></select></label>
+<label><span data-t="why"></span><input id="w" maxlength="100"></label>
+<label><span data-t="msg"></span><textarea id="m" rows="4" maxlength="300"></textarea></label>
+<label>ডিজাইন / डिज़ाइन / Design<select id="d"><option value="0">🌊 সমুদ্র / Ocean</option><option value="1">🌸 গোলাপি / Rose</option><option value="2">✨ সোনালি / Gold</option><option value="3">🌿 সবুজ / Nature</option></select></label>
+<button id="go" data-t="create"></button>
+<div id="out" hidden>
+<input id="link" readonly>
+<button id="copy" data-t="copy"></button>
+<button id="wa">WhatsApp</button>
+<button id="see" data-t="see"></button>
+</div>
+</section>
+
+<section id="gift" hidden>
+<div class="big" id="hello" style="margin-top:50px"></div>
+<p id="by"></p>
+<button id="open" data-t="open"></button>
+<div id="inside" hidden>
+<div class="big">🎆 2027 🎆</div>
+<div class="card" id="why"></div>
+<div class="card" id="msg"></div>
+<button id="own" data-t="own" style="margin-top:18px"></button>
+</div>
+</section>
+</main>
+<script>
+const T={
+bn:{head:"🎉 নিউ ইয়ার উইশ বানান",from:"আপনার নাম",to:"যাকে পাঠাবেন তার নাম",rel:"সে আপনার কে হয়?",why:"কেন পাঠাচ্ছেন?",msg:"কী লিখে পাঠাবেন?",create:"লিংক তৈরি করুন",copy:"লিংক কপি করুন",copied:"কপি হয়েছে ✅",see:"প্রিভিউ দেখুন",open:"উপহার খুলুন 🎁",own:"আপনিও বানান",need:"দুটো নামই লিখুন",hello:(r,n)=>`প্রিয় ${r} ${n},\nআপনার জন্য একটি উপহার`,by:f=>`পাঠিয়েছে ${f}`,dw:"নতুন বছরের শুভেচ্ছা জানাতে",dm:"শুভ নববর্ষ! নতুন বছর আপনার জীবনে সুখ, শান্তি আর সাফল্য নিয়ে আসুক।",rels:["ভাই","বোন","বন্ধু","মা","বাবা","দাদা","দিদি","স্বামী","স্ত্রী","ভালোবাসা","স্যার","ম্যাডাম"]},
+hi:{head:"🎉 न्यू ईयर विश बनाएँ",from:"आपका नाम",to:"जिसे भेजना है उसका नाम",rel:"वह आपके कौन हैं?",why:"क्यों भेज रहे हैं?",msg:"क्या संदेश भेजेंगे?",create:"लिंक बनाएँ",copy:"लिंक कॉपी करें",copied:"कॉपी हो गया ✅",see:"प्रीव्यू देखें",open:"तोहफ़ा खोलें 🎁",own:"आप भी बनाएँ",need:"दोनों नाम लिखें",hello:(r,n)=>`प्रिय ${r} ${n},\nआपके लिए एक तोहफ़ा`,by:f=>`भेजने वाले: ${f}`,dw:"नए साल की शुभकामनाएँ देने के लिए",dm:"नया साल मुबारक! आने वाला साल आपके जीवन में खुशियाँ, शांति और सफलता लाए।",rels:["भाई","बहन","दोस्त","माँ","पापा","भैया","दीदी","पति","पत्नी","जान","सर","मैडम"]},
+en:{head:"🎉 Make a New Year wish",from:"Your name",to:"Their name",rel:"Who are they to you?",why:"Why are you sending it?",msg:"Your message",create:"Create link",copy:"Copy link",copied:"Copied ✅",see:"Preview",open:"Open the gift 🎁",own:"Make your own",need:"Please enter both names",hello:(r,n)=>`Dear ${r} ${n},\nhere is a gift for you`,by:f=>`Sent by ${f}`,dw:"To wish you a happy new year",dm:"Happy New Year! May the year ahead bring you joy, peace and success.",rels:["brother","sister","friend","Mom","Dad","elder brother","elder sister","husband","wife","love","Sir","Madam"]}};
+const $=id=>document.getElementById(id);
+let lang="bn",data={},party=false;
+const D=[["#04192b,#0b4f5c 70%,#e0785a","🎆"],["#3b0a2a,#a3245f 70%,#ff9fb8","🌸"],["#0d0b05,#4a3808 70%,#b8860b","✨"],["#06210f,#146234 70%,#a8c95a","🌿"]];
+function theme(i){const t=D[i]||D[0];document.body.style.background=`linear-gradient(${t[0]}) fixed`;document.querySelector("#inside .big").textContent=`${t[1]} 2027 ${t[1]}`}
+function draw(){
+ const t=T[lang];document.documentElement.lang=lang;
+ document.querySelectorAll("[data-t]").forEach(e=>e.textContent=t[e.dataset.t]);
+ document.querySelectorAll("[data-l]").forEach(e=>e.className=e.dataset.l===lang?"on":"");
+ const i=$("r").selectedIndex;
+ $("r").replaceChildren(...t.rels.map((x,k)=>new Option(x,k)));$("r").selectedIndex=Math.max(i,0);
+ $("w").placeholder=t.dw;$("m").placeholder=t.dm;
+ if(data.n){$("hello").textContent=t.hello(t.rels[data.r]||"",data.n);$("by").textContent=t.by(data.f||"");$("why").textContent=data.w||t.dw;$("msg").textContent=data.m||t.dm;}
+}
+function route(){
+ run++;$("show").hidden=true;
+ data=Object.fromEntries(new URLSearchParams(location.hash.slice(1)));
+ if(T[data.l])lang=data.l;
+ $("make").hidden=!!data.n;$("gift").hidden=!data.n;$("inside").hidden=true;$("open").hidden=false;party=false;draw();theme(data.d||$("d").value);
+}
+document.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>{lang=b.dataset.l;$("out").hidden=true;draw()});
+$("go").onclick=()=>{
+ const f=$("f").value.trim(),n=$("n").value.trim();
+ if(!f||!n)return alert(T[lang].need);
+ const q=new URLSearchParams({l:lang,f,n,r:$("r").value,d:$("d").value,w:$("w").value.trim(),m:$("m").value.trim()});
+ $("link").value=location.href.split("#")[0]+"#"+q;$("out").hidden=false;
+};
+$("copy").onclick=async()=>{try{await navigator.clipboard.writeText($("link").value)}catch(e){$("link").select();document.execCommand("copy")}$("copy").textContent=T[lang].copied};
+$("wa").onclick=()=>window.open("https://wa.me/?text="+encodeURIComponent($("link").value));
+$("see").onclick=()=>location.hash=$("link").value.split("#")[1];
+$("own").onclick=()=>{location.hash="";$("out").hidden=true};
+$("open").onclick=()=>{$("open").hidden=true;$("inside").hidden=false;change()};
+const c=$("c"),x=c.getContext("2d");let p=[],k=0;
+function size(){c.width=innerWidth;c.height=innerHeight}
+let B=[];
+function balloon(){if(document.hidden||B.length>45)return;B.push({x:Math.random()*innerWidth,y:innerHeight+60,r:16+Math.random()*16,v:1.2+Math.random()*2,h:Math.random()*360,s:Math.random()*6,end:Math.random()<.65?innerHeight*(.1+Math.random()*.6):-99})}
+setInterval(balloon,500);balloon();
+function pieces(text){const st=$("stage");st.replaceChildren();const C=8,R=4,out=[];for(let i=0;i<C;i++)for(let j=0;j<R;j++){const e=document.createElement("div");e.className="pc";e.textContent=text;const l=i*100/C,t=j*100/R,w=100/C,h=100/R,z=(i+j)%2?8:-8;e.style.clipPath=`polygon(${l}% ${t}%,${l+w}% ${t+z/3}%,${l+w}% ${t+h}%,${l}% ${t+h+z/3}%)`;e.style.transformOrigin=`${l+w/2}% ${t+h/2}%`;st.append(e);out.push(e)}return out}
+const away=()=>`translate(${(Math.random()-.5)*300}px,${200+Math.random()*350}px) rotate(${(Math.random()-.5)*540}deg)`;
+let run=0;
+async function change(){const me=++run,wait=t=>new Promise(r=>setTimeout(r,t)),show=$("show"),st=$("stage");party=false;show.hidden=false;
+let p=pieces("2026");await wait(1200);st.className="shake";await wait(1500);st.className="";
+p.forEach(e=>e.animate([{transform:"none",opacity:1},{transform:away(),opacity:0}],{duration:1600,delay:Math.random()*900,easing:"ease-in",fill:"forwards"}));
+await wait(2600);if(me!==run)return;
+p=pieces("2027");p.forEach(e=>e.animate([{transform:away(),opacity:0},{transform:"none",opacity:1}],{duration:1500,delay:Math.random()*600,easing:"ease-out",fill:"backwards"}));
+await wait(2200);if(me!==run)return;party=true;p[0].style.clipPath="none";st.replaceChildren(p[0]);show.style.background="#0004";for(let i=0;i<25;i++)setTimeout(balloon,i*90);
+st.animate([{transform:"scale(1)"},{transform:"scale(1.15)"},{transform:"scale(1)"}],{duration:600,iterations:4});
+await wait(2600);if(me!==run)return;show.hidden=true;show.style.background=""}
+function burst(a,b,h,n){for(let i=0;i<n;i++){const g=Math.random()*6.283,q=1+Math.random()*4;p.push({a,b,u:Math.cos(g)*q,v:Math.sin(g)*q,h,l:70})}}
+const S=Array.from({length:110},()=>[Math.random(),Math.random(),Math.random()*6]);let comet=null;
+addEventListener("pointerdown",e=>{const i=B.findIndex(o=>Math.hypot(o.x-e.clientX,o.y-e.clientY)<o.r*1.6);if(i>=0){const o=B.splice(i,1)[0];burst(o.x,o.y,o.h,45)}else burst(e.clientX,e.clientY,Math.random()*360,30)});
+function loop(T){
+ const W=c.width,H=c.height;x.clearRect(0,0,W,H);
+ for(const [a,b,f] of S){x.fillStyle=`rgba(255,255,255,${.25+.7*Math.abs(Math.sin(T/600+f))})`;x.fillRect(a*W,b*H,2,2)}
+ if(!comet&&Math.random()<.012)comet={a:Math.random()*W,b:Math.random()*H*.4,l:45};
+ if(comet){x.strokeStyle=`rgba(255,240,200,${comet.l/45})`;x.lineWidth=2;x.beginPath();x.moveTo(comet.a,comet.b);x.lineTo(comet.a-60,comet.b-30);x.stroke();comet.a+=9;comet.b+=4.5;if(--comet.l<0)comet=null}
+ if(k++%(party?30:80)===0)burst(Math.random()*W,H*(.08+Math.random()*.4),Math.random()*360,70);
+ B=B.filter(o=>{o.y-=o.v;o.x+=Math.sin(T/500+o.s)*.7;if(o.y<o.end){burst(o.x,o.y,o.h,35);return false}
+  const g=x.createRadialGradient(o.x-o.r*.35,o.y-o.r*.45,2,o.x,o.y,o.r*1.3);g.addColorStop(0,`hsl(${o.h},100%,85%)`);g.addColorStop(.4,`hsl(${o.h},90%,58%)`);g.addColorStop(1,`hsl(${o.h},85%,32%)`);
+  x.fillStyle=g;x.beginPath();x.ellipse(o.x,o.y,o.r,o.r*1.25,0,0,6.283);x.fill();
+  x.strokeStyle="#fff8";x.lineWidth=1;x.beginPath();x.moveTo(o.x,o.y+o.r*1.25);x.quadraticCurveTo(o.x+Math.sin(T/200+o.s)*12,o.y+o.r*2.2,o.x,o.y+o.r*3.2);x.stroke();return o.y>-90});
+ p=p.filter(o=>o.l-->0);
+ for(const o of p){o.a+=o.u;o.b+=o.v;o.u*=.98;o.v=o.v*.98+.04;x.fillStyle=`hsla(${o.h},100%,68%,${o.l/70})`;x.beginPath();x.arc(o.a,o.b,2.2,0,6.283);x.fill()}
+ requestAnimationFrame(loop);
+}
+onresize=size;onhashchange=route;size();route();requestAnimationFrame(loop);
+</script>
+</body>
+</html>
