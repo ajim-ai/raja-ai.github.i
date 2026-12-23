@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Happy New Year 2027</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:system-ui,sans-serif;color:#fff;background:linear-gradient(#04192b,#0b4f5c 70%,#e0785a) fixed;text-align:center}
+canvas{position:fixed;inset:0;pointer-events:none}
+main{position:relative;max-width:440px;margin:auto;padding:24px 18px}
+button,input,select,textarea{font:inherit;width:100%;border-radius:14px;border:0;padding:12px;margin-top:6px}
+button{background:#ffd166;color:#08222f;font-weight:700;cursor:pointer}
+label{display:block;text-align:left;margin-top:12px}
+.langs{display:flex;gap:8px}
+.langs button{background:#ffffff22;color:#fff}
+.langs button.on{background:#ffd166;color:#08222f}
+.card{background:#ffffff1c;border:1px solid #ffffff44;border-radius:22px;padding:20px;margin-top:18px;overflow-wrap:anywhere;white-space:pre-line}
+.big{font-size:2rem;font-weight:800;line-height:1.4}
+[hidden]{display:none!important}
+.big,#by,.card,#own{animation:up .9s both}
+#by{animation-delay:.4s}.card{animation-delay:.5s}#msg{animation-delay:1.1s}#own{animation-delay:1.7s}
+#inside .big{animation:pop 1s both,beat 2s 1s infinite}
+#open{animation:beat 1.2s infinite}
+.fl{position:fixed;bottom:-50px;font-size:28px;pointer-events:none;animation:fly linear forwards}
+@keyframes up{from{opacity:0;transform:translateY(30px)}}
+@keyframes pop{from{opacity:0;transform:scale(.2)}}
+@keyframes beat{50%{transform:scale(1.07)}}
+@keyframes fly{to{transform:translateY(-115vh) rotate(360deg)}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<main>
+<div class="langs"><button data-l="bn">বাংলা</button><button data-l="hi">हिन्दी</button><button data-l="en">English</button></div>
+
+<section id="make">
+<h1 data-t="head"></h1>
+<label><span data-t="from"></span><input id="f" maxlength="30"></label>
+<label><span data-t="to"></span><input id="n" maxlength="30"></label>
+<label><span data-t="rel"></span><select id="r"></select></label>
+<label><span data-t="why"></span><input id="w" maxlength="100"></label>
+<label><span data-t="msg"></span><textarea id="m" rows="4" maxlength="300"></textarea></label>
+<label>ডিজাইন / डिज़ाइन / Design<select id="d"><option value="0">🌊 সমুদ্র / Ocean</option><option value="1">🌸 গোলাপি / Rose</option><option value="2">✨ সোনালি / Gold</option><option value="3">🌿 সবুজ / Nature</option></select></label>
+<button id="go" data-t="create"></button>
+<div id="out" hidden>
+<input id="link" readonly>
+<button id="copy" data-t="copy"></button>
+<button id="wa">WhatsApp</button>
+<button id="see" data-t="see"></button>
+</div>
+</section>
+
+<section id="gift" hidden>
+<div class="big" id="hello" style="margin-top:50px"></div>
+<p id="by"></p>
+<button id="open" data-t="open"></button>
+<div id="inside" hidden>
+<div class="big">🎆 2027 🎆</div>
+<div class="card" id="why"></div>
+<div class="card" id="msg"></div>
+<button id="own" data-t="own" style="margin-top:18px"></button>
+</div>
+</section>
+</main>
+<script>
+const T={
+bn:{head:"🎉 নিউ ইয়ার উইশ বানান",from:"আপনার নাম",to:"যাকে পাঠাবেন তার নাম",rel:"সে আপনার কে হয়?",why:"কেন পাঠাচ্ছেন?",msg:"কী লিখে পাঠাবেন?",create:"লিংক তৈরি করুন",copy:"লিংক কপি করুন",copied:"কপি হয়েছে ✅",see:"প্রিভিউ দেখুন",open:"উপহার খুলুন 🎁",own:"আপনিও বানান",need:"দুটো নামই লিখুন",hello:(r,n)=>`প্রিয় ${r} ${n},\nআপনার জন্য একটি উপহার`,by:f=>`পাঠিয়েছে ${f}`,dw:"নতুন বছরের শুভেচ্ছা জানাতে",dm:"শুভ নববর্ষ! নতুন বছর আপনার জীবনে সুখ, শান্তি আর সাফল্য নিয়ে আসুক।",rels:["ভাই","বোন","বন্ধু","মা","বাবা","দাদা","দিদি","স্বামী","স্ত্রী","ভালোবাসা","স্যার","ম্যাডাম"]},
+hi:{head:"🎉 न्यू ईयर विश बनाएँ",from:"आपका नाम",to:"जिसे भेजना है उसका नाम",rel:"वह आपके कौन हैं?",why:"क्यों भेज रहे हैं?",msg:"क्या संदेश भेजेंगे?",create:"लिंक बनाएँ",copy:"लिंक कॉपी करें",copied:"कॉपी हो गया ✅",see:"प्रीव्यू देखें",open:"तोहफ़ा खोलें 🎁",own:"आप भी बनाएँ",need:"दोनों नाम लिखें",hello:(r,n)=>`प्रिय ${r} ${n},\nआपके लिए एक तोहफ़ा`,by:f=>`भेजने वाले: ${f}`,dw:"नए साल की शुभकामनाएँ देने के लिए",dm:"नया साल मुबारक! आने वाला साल आपके जीवन में खुशियाँ, शांति और सफलता लाए।",rels:["भाई","बहन","दोस्त","माँ","पापा","भैया","दीदी","पति","पत्नी","जान","सर","मैडम"]},
+en:{head:"🎉 Make a New Year wish",from:"Your name",to:"Their name",rel:"Who are they to you?",why:"Why are you sending it?",msg:"Your message",create:"Create link",copy:"Copy link",copied:"Copied ✅",see:"Preview",open:"Open the gift 🎁",own:"Make your own",need:"Please enter both names",hello:(r,n)=>`Dear ${r} ${n},\nhere is a gift for you`,by:f=>`Sent by ${f}`,dw:"To wish you a happy new year",dm:"Happy New Year! May the year ahead bring you joy, peace and success.",rels:["brother","sister","friend","Mom","Dad","elder brother","elder sister","husband","wife","love","Sir","Madam"]}};
+const $=id=>document.getElementById(id);
+let lang="bn",data={},party=false;
+const D=[["#04192b,#0b4f5c 70%,#e0785a","🎆"],["#3b0a2a,#a3245f 70%,#ff9fb8","🌸"],["#0d0b05,#4a3808 70%,#b8860b","✨"],["#06210f,#146234 70%,#a8c95a","🌿"]];
+function theme(i){const t=D[i]||D[0];document.body.style.background=`linear-gradient(${t[0]}) fixed`;document.querySelector("#inside .big").textContent=`${t[1]} 2027 ${t[1]}`}
+function draw(){
+ const t=T[lang];document.documentElement.lang=lang;
+ document.querySelectorAll("[data-t]").forEach(e=>e.textContent=t[e.dataset.t]);
+ document.querySelectorAll("[data-l]").forEach(e=>e.className=e.dataset.l===lang?"on":"");
+ const i=$("r").selectedIndex;
+ $("r").replaceChildren(...t.rels.map((x,k)=>new Option(x,k)));$("r").selectedIndex=Math.max(i,0);
+ $("w").placeholder=t.dw;$("m").placeholder=t.dm;
+ if(data.n){$("hello").textContent=t.hello(t.rels[data.r]||"",data.n);$("by").textContent=t.by(data.f||"");$("why").textContent=data.w||t.dw;$("msg").textContent=data.m||t.dm;}
+}
+function route(){
+ data=Object.fromEntries(new URLSearchParams(location.hash.slice(1)));
+ if(T[data.l])lang=data.l;
+ $("make").hidden=!!data.n;$("gift").hidden=!data.n;$("inside").hidden=true;$("open").hidden=false;party=false;draw();theme(data.d||$("d").value);
+}
+document.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>{lang=b.dataset.l;$("out").hidden=true;draw()});
+$("go").onclick=()=>{
+ const f=$("f").value.trim(),n=$("n").value.trim();
+ if(!f||!n)return alert(T[lang].need);
+ const q=new URLSearchParams({l:lang,f,n,r:$("r").value,d:$("d").value,w:$("w").value.trim(),m:$("m").value.trim()});
+ $("link").value=location.href.split("#")[0]+"#"+q;$("out").hidden=false;
+};
+$("copy").onclick=async()=>{try{await navigator.clipboard.writeText($("link").value)}catch(e){$("link").select();document.execCommand("copy")}$("copy").textContent=T[lang].copied};
+$("wa").onclick=()=>window.open("https://wa.me/?text="+encodeURIComponent($("link").value));
+$("see").onclick=()=>location.hash=$("link").value.split("#")[1];
+$("own").onclick=()=>{location.hash="";$("out").hidden=true};
+$("open").onclick=()=>{$("open").hidden=true;$("inside").hidden=false;party=true};
+const c=$("c"),x=c.getContext("2d");let p=[],k=0;
+function size(){c.width=innerWidth;c.height=innerHeight}
+function loop(){
+ x.clearRect(0,0,c.width,c.height);
+ if(party&&k++%35===0){const a=Math.random()*c.width,b=Math.random()*c.height*.6,h=Math.random()*360;for(let i=0;i<50;i++){const g=i/50*6.283,s=1+Math.random()*3;p.push({a,b,u:Math.cos(g)*s,v:Math.sin(g)*s,h,l:70})}}
+ p=p.filter(o=>o.l-->0);
+ for(const o of p){o.a+=o.u;o.b+=o.v;o.v+=.03;x.fillStyle=`hsla(${o.h},100%,70%,${o.l/70})`;x.fillRect(o.a,o.b,3,3)}
+ requestAnimationFrame(loop);
+}
+$("d").onchange=()=>{theme($("d").value);$("out").hidden=true};
+setInterval(()=>{if($("gift").hidden||document.hidden)return;const e=document.createElement("span");e.className="fl";const a=["🎈","✨","🎉","💖",D[data.d]?D[data.d][1]:"🎆"];e.textContent=a[Math.random()*a.length|0];e.style.left=Math.random()*92+"vw";e.style.animationDuration=5+Math.random()*4+"s";e.onanimationend=()=>e.remove();document.body.append(e)},600);
+onresize=size;onhashchange=route;size();route();loop();
+</script>
+</body>
+</html>
